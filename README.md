@@ -1,2 +1,68 @@
-# project
-Template for a project with an llm-wiki team wiki
+# project: template for a project with a team wiki
+
+Template for a project repository that carries a **team wiki** in `.wiki/`,
+managed with [llm-wiki](https://github.com/softalks/llm-wiki) (fork of
+[nvk/llm-wiki](https://github.com/nvk/llm-wiki), the original). The wiki is
+committed with the project, so everyone with access to the repository reads it
+(everyone, if the repository is public). Its rules are in
+[.wiki/README.md](.wiki/README.md); the agent's rules, in [CLAUDE.md](CLAUDE.md).
+
+The files come from the `team-wiki/` template of the hub template
+[softalks/kb](https://github.com/softalks/kb), which is where they are
+maintained.
+
+## After "Use this template"
+
+1. **Give the wiki its own identity.** The template ships without `wiki_id`,
+   so that every repository created from it gets a different one. From the
+   repository root:
+
+   ```bash
+   llm-wiki identity assign --local --apply
+   ```
+
+   It only writes `wiki_id` to `.wiki/config.md`.
+2. **Describe the wiki** in `.wiki/config.md`: `title`, `description` and the
+   scope. If the repository is **public**, set `audience: public`: then the
+   hook and CI also block `access: team` sources and turn their warnings into
+   errors.
+3. **Rename** the heading of [CLAUDE.md](CLAUDE.md) and add the project's own
+   instructions above the team wiki section.
+4. **Protect `main`** (recommended): require a pull request and the `wiki`
+   check. CI runs only on pull requests, so without protection a direct push
+   to `main` skips it.
+5. **Validate:**
+
+   ```bash
+   llm-wiki lint --local --fail-on critical
+   git check-ignore -v .wiki/config.md    # must print nothing
+   ```
+
+## The pre-push hook
+
+`.githooks/pre-push` runs the same privacy and size checks as CI, before every
+push. Enable it once per clone:
+
+```bash
+bash scripts/cloud.sh
+```
+
+`scripts/cloud.sh` sets `git config core.hooksPath .githooks` (idempotent; it
+never replaces a different `core.hooksPath` and always exits 0). In Claude Code
+cloud containers, a setup script that runs the checkouts' `scripts/cloud.sh`
+enables it in every new container.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `.wiki/` | The team wiki: `config.md`, `schema.md`, indexes, `raw/`, `wiki/`, `output/`, `log.md` |
+| `.wiki/README.md` | The team wiki's rules |
+| `.wiki/.sessions/config.json` | Session and feedback capture disabled |
+| `.wiki/inbox/.gitkeep` | Keeps `inbox/` in clean clones (lint requires it); its content is ignored |
+| `.gitignore`, `.gitattributes` | Personal or temporary wiki parts ignored; `log.md` merges by union |
+| `.githooks/pre-push` | Privacy and size checks (hook and CI) |
+| `.github/workflows/wiki.yml` | CI: lint (fails only on critical findings) and the hook's checks |
+| `.github/pull_request_template.md` | Checklist for pull requests that touch `.wiki/` |
+| `scripts/cloud.sh` | Container preparation: enables the hook |
+| `CLAUDE.md` | Agent rules, with the team wiki section |
