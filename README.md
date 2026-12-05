@@ -11,6 +11,10 @@ The files come from the `team-wiki/` template of the hub template
 [softalks/kb](https://github.com/softalks/kb), which is where they are
 maintained.
 
+> **New here?** The team guide,
+> [GETTING-STARTED.md](https://github.com/softalks/kb/blob/main/.github/GETTING-STARTED.md),
+> covers the plugin, your personal hub, the cloud environment and daily use.
+
 ## After "Use this template"
 
 1. **Give the wiki its own identity.** The template ships without `wiki_id`,
