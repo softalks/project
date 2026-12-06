@@ -83,3 +83,19 @@ enables it in every new container.
 | `.github/pull_request_template.md` | Checklist for pull requests that touch `.wiki/` |
 | `scripts/cloud.sh` | Container preparation: enables the hook |
 | `CLAUDE.md` | Agent rules, with the team wiki section |
+| `.claude/settings.json` | Lets a cloud session report back to the session that orchestrates it (`send_message`) without a permission prompt; see below |
+
+## Orchestrated sessions
+
+A Claude Code cloud session can orchestrate others: create them, send them
+work and read their transcripts. A child session can report back with
+`send_message`, but in Auto mode that call waits for a person to approve it,
+and an orchestrating session is not allowed to pre-approve it for its
+children. `.claude/settings.json` allows that one tool, so a child session
+created on this repository can tell its orchestrator when it is done.
+
+- Claude Code reads this file only in sessions with this repository alone; in
+  a session with several repositories the rule does not apply.
+- It allows sending messages only. The receiving session treats them as
+  information from a peer, not as instructions from its person.
+- To keep the prompt, delete the file.
