@@ -21,11 +21,24 @@ maintained.
    so that every repository created from it gets a different one. From the
    repository root:
 
+   First simulate it (without `--apply`):
+
+   ```bash
+   llm-wiki identity assign --local --json
+   ```
+
+   It must report `status: would-assign` with `slug` and `registry_id` set to
+   `null`: a team wiki is not registered in your hub, so `--apply` will not
+   touch the hub's `wikis.json`. If they are not `null`, stop: the wiki is
+   registered in your hub's `local_wikis` (see the hub's `CLAUDE.md`). Then:
+
    ```bash
    llm-wiki identity assign --local --apply
    ```
 
-   It only writes `wiki_id` to `.wiki/config.md`.
+   It writes `wiki_id` to `.wiki/config.md` and logs the operation in
+   `.wiki/log.md`. It reports `status: partial` because the wiki is not
+   registered in the hub; that is expected.
 2. **Describe the wiki** in `.wiki/config.md`: `title`, `description` and the
    scope. If the repository is **public**, set `audience: public`: then the
    hook and CI also block `access: team` sources and turn their warnings into
